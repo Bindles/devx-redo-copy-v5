@@ -1,0 +1,27 @@
+    <!-- Friends Without Conversations -->
+    <h5 class="text-center my-4">Friends Without Conversations</h5>
+    <div class="conversations-list-x">
+      <% @friends_without_conversations.each do |friend| %>
+        <div class="card mb-2">
+          <div class="card-body p-2 d-flex align-items-center">
+            <!-- Avatar -->
+            <img src="<%= friend.profile.avatar_url || 'https://i.ibb.co/JzVRDVg/83fddc68a0c7.png' %>" 
+                 alt="Avatar" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+            <!-- Username -->
+            <div class="text-truncate flex-grow-1">
+              <strong><%= friend.username %></strong>
+            </div>
+            <!-- Chat Icon -->
+<%= link_to "New Message (Start New Conversation)", new_conversation_path(user_id: friend.id), data: { turbo_frame: :showc }, class: "btn btn-success mt-3" %>            
+            <%= button_to conversations_path(user_id: friend.id), method: :post, class: "btn btn-sm btn-success me-2", title: "Chat" do %>
+              <i class="bi bi-chat-dots"></i>
+            <% end %>
+            <!-- View Profile Icon -->
+            <%= link_to user_path(friend), class: "btn btn-sm btn-info", title: "View Profile" do %>
+              <i class="bi bi-person"></i>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>

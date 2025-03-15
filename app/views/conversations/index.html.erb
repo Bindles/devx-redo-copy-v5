@@ -1,0 +1,19 @@
+<%= turbo_stream_from :conversations_list %>
+
+<div id="conversations_count">
+  <%= Conversation.count %>
+</div>
+
+<div id="conversations">
+  <% @conversations.each do |conversation| %>
+<div id="<%= dom_id(conversation) %>">
+<%#= turbo_stream_from :conversation %>
+<%= render 'conversations/conv_info', conversation: conversation %>
+<ul>
+  <% conversation.messages.each do |message| %>
+    <%#= render 'messages/message', message: message %>
+  <% end %>
+</ul>
+</div>
+  <% end %>
+</div>

@@ -1,0 +1,12 @@
+<div id="<%= dom_id(conversation) %>">
+<%#= turbo_stream_from :conversation %>
+<h2>Conversation between <%= conversation.user1_id %> and <%= conversation.user2_id %></h2>
+<%= conversation.user1_unread_count %>
+<%= conversation.user2_unread_count %>
+<%= conversation.messages.count %>
+<ul>
+  <% conversation.messages.each do |message| %>
+    <%= render 'messages/message', message: message %>
+  <% end %>
+</ul>
+</div>

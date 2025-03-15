@@ -1,0 +1,44 @@
+    <!-- All Conversations -->
+    <h5 class="text-center my-4">Your Conversations</h5>
+    <div class="conversations-list">
+      <% @conversations.each do |conversation| %>
+        <% friend = conversation.user1 == current_user ? conversation.user2 : conversation.user1 %>
+        <div class="card mb-2">
+          <div class="card-body p-2 d-flex align-items-center">
+            <!-- Avatar -->
+            <img src="<%= friend.profile.avatar_url || 'https://i.ibb.co/JzVRDVg/83fddc68a0c7.png' %>" 
+                 alt="Avatar" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+            <!-- Username -->
+            <div class="text-truncate flex-grow-1">
+              <strong><%= friend.username %></strong>
+            </div>
+            <!-- Chat Icon -->
+            <%= link_to conversation_path(conversation), data: { turbo_frame: "showc" }, class: "btn btn-sm btn-primary me-2", title: "Chat" do %>
+              <i class="bi bi-chat-dots"></i>
+            <% end %>
+            <!-- View Profile Icon -->
+            <%= link_to user_path(friend), class: "btn btn-sm btn-info me-2", title: "View Profile" do %>
+              <i class="bi bi-person"></i>
+            <% end %>
+            <!-- Unread Messages -->
+            <%= turbo_stream_from "user_conversations_#{current_user.id}" %>
+
+            <div id="unread_messages_<%= conversation.id %>">
+              <% unread_count = conversation.user1 == current_user ? conversation.user1_unread_count : conversation.user2_unread_count %>
+              <% if unread_count.positive? %>
+                <span class="badge bg-danger" title="Unread Messages"><%= unread_count %></span>
+              <% else %>
+                <span class="badge bg-danger" style="display: none;" title="Unread Messages"></span>
+              <% end %>
+            </div>
+
+            <!-- Undelivered Messages -->
+            <% undelivered_count = conversation.user1 == current_user ? conversation.user2_unread_count : conversation.user1_unread_count %>
+            <% if undelivered_count.positive? %>
+              <span class="badge bg-primary" title="Undelivered Messages"><%= undelivered_count %></span>
+            <% end %>
+            
+          </div>
+        </div>
+      <% end %>
+    </div>

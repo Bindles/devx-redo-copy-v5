@@ -1,0 +1,78 @@
+  <style>
+    .btn-x{
+    background-color:black;
+    color:white;
+    hover
+    }
+    .btn-x:hover {
+        background-color:#111211;
+        color:white;
+        transition: 0.5s;
+    }
+  </style>
+
+
+
+<div id="<%= dom_id(post) %>" class="card mb-4">
+  <div class="card-body text-center">
+    <img src="<%= post.user.profile.avatar_url || 'https://i.ibb.co/JzVRDVg/83fddc68a0c7.png' %>" 
+         alt="Avatar" class="rounded-circle mb-3" style="width: 100px; height: 100px; object-fit: cover;">
+    <h5 class="card-title"><%= post.user.username %></h5>
+    <p class="card-text text-muted"><%= truncate(post.body, length: 150) %></p>
+
+  <% if commentable.comments.size > -3 %>
+    <div class="mt-2">
+      <button 
+        data-action="click->comments#showAll" 
+        data-comments-target="showButton" 
+        class="btn btn-outline-primary btn-sm">
+        Show All Comments
+      </button>
+      <button 
+        data-action="click->comments#hideAll" 
+        data-comments-target="hideButton" 
+        class="btn btn-outline-secondary btn-sm" 
+        style="display: none;">
+        Hide Comments
+      </button>
+    </div>
+  <% end %>
+</div>    
+
+    <div class="d-flex gap-3 justify-content-center">
+      <%= link_to  '#', class: "btn btn-x btn-sm text-white" do %>
+        Show 
+        <% end %>       
+      <% if current_user.friends.include?(post.user) %>
+        <button class="btn btn-secondary btn-sm" disabled>
+          <i class="bi bi-check-circle"></i> Friend
+        </button>
+      <% else %>
+        <%= button_to "Add Friend", friendships_path(friend_id: post.user.id), method: :post, class: "btn btn-success btn-sm" %>
+      <% end %>
+      <%= link_to "Profile", user_profile_path(post.id), class: "btn btn-primary btn-sm text-white" %>
+      <%= link_to  '#', class: "btn btn-dark btn-sm text-white" do %>
+        <span id="comment_count_for_<%= post.id %>"><%= post.comments.count %></span> <i class="fa-regular fa-message"></i>
+        <% end %>
+      <%= link_to  '#', class: "btn btn-danger btn-sm text-white" do %>
+        <i class="fa-regular fa-square-plus"></i>
+        <% end %>                
+    </div>
+  </div>
+    <%= render 'comments/comments', commentable: post, post: post %>
+
+
+  <button 
+    class="btn btn-primary btn-sm" 
+    type="button" 
+    data-bs-toggle="collapse" 
+    data-bs-target="#<%= dom_id(post, :new_comment_form) %>" 
+    aria-expanded="false" 
+    aria-controls="<%= dom_id(post, :new_comment_form) %>">
+    Add a Comment
+  </button>
+
+  <div id="<%= dom_id(post, :new_comment_form) %>" class="collapse">
+    <%= render 'comments/new', commentable: post, post: post %>
+  </div>
+</div>

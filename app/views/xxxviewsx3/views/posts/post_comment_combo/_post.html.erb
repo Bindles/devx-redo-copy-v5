@@ -1,0 +1,65 @@
+<%# app/views/posts/_post.html.erb %>
+
+<div id="<%= dom_id(post) %>" class="post mb-4">
+  <!-- Post Title and Content -->
+  <h3><%= post.title %></h3>
+  <p><%= post.body %></p>
+  <small class="text-muted">Posted by: <%= post.user.email %></small>
+
+  <!-- Comments Section -->
+  <h4 class="mt-4">Comments</h4>
+  <%= turbo_stream_from post %>
+
+  <div id="commentsx" data-controller="comments">
+    <!-- Scrollable Comments Section -->
+    <div 
+      style="max-height: 142px; overflow-y: auto; border: 1px solid #ccc; border-radius: 5px; padding: 10px;">
+      <div id="comments"></div>
+      <!-- Preview Comments -->
+      <div data-comments-target="preview">
+        <%= render post.comments.last(3).reverse %>
+      </div>
+
+      <!-- Hidden All Comments -->
+      <div data-comments-target="all" style="display: none;">
+        <%= render post.comments.order(created_at: :desc) %>
+      </div>
+    </div>
+
+    <!-- Show/Hide Buttons -->
+    <% if post.comments.size > 3 %>
+      <div class="mt-2">
+        <button 
+          data-action="click->comments#showAll" 
+          data-comments-target="showButton" 
+          class="btn btn-outline-primary btn-sm">
+          Show All Comments
+        </button>
+        <button 
+          data-action="click->comments#hideAll" 
+          data-comments-target="hideButton" 
+          class="btn btn-outline-secondary btn-sm" 
+          style="display: none;">
+          Hide Comments
+        </button>
+      </div>
+    <% end %>
+  </div>
+
+<!-- Add Comment Button -->
+<button 
+  class="btn btn-primary btn-sm" 
+  type="button" 
+  data-bs-toggle="collapse" 
+  data-bs-target="#<%= dom_id(post, :new_comment_form) %>" 
+  aria-expanded="false" 
+  aria-controls="<%= dom_id(post, :new_comment_form) %>">
+  Add a Comment
+</button>
+
+<!-- Comment Form -->
+<div id="<%= dom_id(post, :new_comment_form) %>" class="collapse">
+  <%= render 'comments/new', post: post %>
+</div>
+
+</div>

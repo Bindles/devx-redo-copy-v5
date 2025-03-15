@@ -1,0 +1,26 @@
+<script>
+  var xxx = 'aaa'
+  console.log(xxxx)
+</script>
+
+<div id="<%= dom_id(conversation) %>" data-controller="post" data-post-current-user-id="<%= current_user_id %>">
+<%#= turbo_stream_from :conversation %>
+<h2>Conversation between <%= conversation.user1_id %> and <%= conversation.user2_id %></h2>
+<%#these need if current_user == ? user1 : user1_unread_count : user2_unreadcount%>
+<%= conversation.user1_unread_count %>
+<%= conversation.user2_unread_count %> 
+
+<%= conversation.messages.count %>
+<%#= $jjj %>
+
+
+<ul>
+
+</ul>
+<% if from_stream %>
+<%#= turbo_frame_tag xxxx, src: render_conv_conversations_path(conversation: conversation) %>
+<% else %>
+  <%= render 'actions' %>
+<% end %>
+
+</div>

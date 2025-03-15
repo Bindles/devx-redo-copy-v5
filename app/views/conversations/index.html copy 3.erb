@@ -1,0 +1,134 @@
+<head>
+  <style>
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #000;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background-color: #f1f1f1;
+}
+
+
+
+
+  </style>
+</head>
+<%= turbo_stream_from :posts_list %>
+<span id="posts_count">
+  x
+</span>
+<span id="total_message_count">
+  
+</span>
+<span id="undx">
+  
+</span>
+<div class="container-fluid d-flex" style="height: 100vh; overflow: hidden;">
+  <!-- Left Sidebar: Conversations and Friends -->
+  <div class="sidebar bg-light border-end p-3" style="width: 30%; overflow-y: auto;">
+    <h2 class="text-center mb-4">Conversations</h2>
+
+    <!-- Search Form -->
+    <div class="mb-3">
+      <%= form_with url: conversations_path, method: :get, local: true, class: "d-flex" do |form| %>
+        <%= form.text_field :query, placeholder: "Search by username", class: "form-control me-2" %>
+        <%= form.submit "Search", class: "btn btn-primary" %>
+      <% end %>
+    </div>
+
+    <!-- Search Results -->
+    <% if params[:query].present? %>
+      <h5 class="text-center mb-3">Search Results</h5>
+      <% if @searched_conversations.any? %>
+        <div class="conversations-list">
+          <% @searched_conversations.each do |conversation| %>
+            <% friend = conversation.user1 == current_user ? conversation.user2 : conversation.user1 %>
+            <div class="card mb-2">
+              <div class="card-body p-2 d-flex align-items-center">
+                <!-- Avatar -->
+                <img src="<%= friend.profile.avatar_url || 'https://i.ibb.co/JzVRDVg/83fddc68a0c7.png' %>" 
+                     alt="Avatar" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                <!-- Username -->
+                <div class="text-truncate flex-grow-1">
+                  <strong><%= friend.username %></strong>
+                </div>
+                <!-- Chat Icon -->
+                <%= link_to conversation_path(conversation), data: { turbo_frame: "showc" }, class: "btn btn-sm btn-primary me-2", title: "Chat" do %>
+                  <i class="bi bi-chat-dots"></i>
+                <% end %>
+                <!-- View Profile Icon -->
+                <%= link_to user_path(friend), class: "btn btn-sm btn-info me-2", title: "View Profile" do %>
+                  <i class="bi bi-person"></i>
+                <% end %>
+                <!-- Unread Messages -->
+                <% unread_count = conversation.user1 == current_user ? conversation.user1_unread_count : conversation.user2_unread_count %>
+                <% if unread_count.positive? %>
+                  <span class="badge bg-danger" title="Unread Messages"><%= unread_count %></span>
+                <% end %>
+                <!-- Undelivered Messages -->
+                <% undelivered_count = conversation.user1 == current_user ? conversation.user2_unread_count : conversation.user1_unread_count %>
+                <% if undelivered_count.positive? %>
+                  <span class="badge bg-primary" title="Undelivered Messages"><%= undelivered_count %></span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-muted text-center">No conversations found matching your search.</p>
+      <% end %>
+    <% end %>
+
+
+
+    <!-- All Conversations -->
+    <%= render 'conversations_list' %>
+
+    <!-- Friends Without Conversations -->
+    <%= render 'friends_without_conversations' %>
+
+
+
+  <!-- Right Section: Chat Window -->
+  <div class="chat-window flex-grow-1 bg-white">
+    <%= turbo_frame_tag :showc, class: "h-100 w-100" do %>
+      <p class="text-center text-muted mt-5">Select a conversation to start chatting.</p>
+    <% end %>
+  </div>
+</div>
+
+<script>
+document.addEventListener("turbo:load", () => {
+  const messages = document.getElementById("messages");
+
+  // Function to scroll to the bottom
+  const scrollToBottom = () => {
+    messages.scrollTop = messages.scrollHeight;
+  };
+
+  // Scroll to the bottom on page load
+  if (messages) {
+    scrollToBottom();
+  }
+
+  // Listen for Turbo Stream updates to ensure scrolling happens last
+  document.addEventListener("turbo:frame-render", (event) => {
+    if (event.target.id === "messages") {
+      scrollToBottom();
+    }
+  });
+
+  // Use MutationObserver to handle manual additions outside of Turbo Stream
+  const observer = new MutationObserver(() => scrollToBottom());
+  if (messages) {
+    observer.observe(messages, { childList: true });
+  }
+});
+
+
+</script>
